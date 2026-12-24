@@ -1,21 +1,14 @@
-# 手账本与日记本 · Doki
+ Doki
+ 随节日变换的主题彩蛋
+<img width="1260" height="2800" alt="1000021098" src="https://github.com/user-attachments/assets/924abd91-24a9-47a3-8026-51189fec1e66" />
+<img width="1260" height="2800" alt="1000021100" src="https://github.com/user-attachments/assets/e2e91c9c-038d-47d3-89ef-23a5023ad59c" />
+<img width="1260" height="2800" alt="1000021102" src="https://github.com/user-attachments/assets/ebab326e-0212-4627-ba01-1133f59b1d2c" />
+编辑页面
+<img width="2800" height="1260" alt="1000021104" src="https://github.com/user-attachments/assets/5f1f6591-0d8b-4ac0-bf10-89811dcf02fc" />
 
 一款原生 Android 手账与日记应用，将天气氛围、液态玻璃和立体书本结合，让记录生活更自然。
 
-包含 **Today、日历、日记、Me** 四个板块，支持天气查看、日程管理、文字记录、手绘、贴纸、图片与个人空间。使用 Kotlin、Jetpack Compose 和 Vulkan 开发。
-
-## 引用与借鉴
-
-| 来源 | 用途 |
-| --- | --- |
-| [AndroidLiquidGlass / Backdrop](https://github.com/Kyant0/AndroidLiquidGlass/tree/1.0.6) | 直接使用玻璃渲染，并改编液态按钮、底栏及拖动交互代码。 |
-| [Kyant0 Shapes](https://github.com/Kyant0) | 玻璃组件的形状依赖。 |
-| [lunar-java](https://github.com/6tail/lunar-java) | 农历、节日和节气计算。 |
-| [Feather Icons](https://github.com/feathericons/feather) | 部分线性图标及其改编。 |
-| [Open-Meteo](https://open-meteo.com/) | 提供天气数据。 |
-| [PageCurl](https://github.com/oleksandrbalan/pagecurl)、[android-pagecurl](https://github.com/harism/android-pagecurl) | 早期翻页实现，当前已停用，现使用项目内的 Vulkan 书本渲染。 |
-| Paper（FiftyThree / WeTransfer） | 参考书架、书本开合、翻页与纸页总览的交互设计。 |
-| Apple iOS 备忘录与系统动画 | 参考笔工具交互、连续圆角及手写欢迎动画设计。 |
+包含 **Today、日记、Me** 四个板块，支持天气查看、日程管理、文字记录、手绘、贴纸、图片与个人空间。使用 Kotlin、Jetpack Compose 和 Vulkan 开发。
 
 Paper 与 iOS 仅为设计参考，未使用其产品源码或字体。
 
