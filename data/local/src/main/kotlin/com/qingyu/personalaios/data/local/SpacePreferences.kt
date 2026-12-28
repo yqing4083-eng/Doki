@@ -56,9 +56,9 @@ class SpacePreferences(context: Context) {
     }.map { values ->
         SpaceSettings(
             WeatherTheme.entries.firstOrNull { it.name == values[weather] } ?: WeatherTheme.SNOW,
-            null,
-            GraphicsQuality.HIGH,
-            false,
+            DayPeriod.fromStored(values[period]),
+            GraphicsQuality.fromStored(values[quality]),
+            values[reduced] ?: false,
             GlassParameters(
                 values[refraction] ?: 1.8f, values[blur] ?: 4f,
                 values[highlight] ?: .85f, values[magnification] ?: 1.12f,

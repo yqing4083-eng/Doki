@@ -8,7 +8,7 @@ data class FestivalEvent(val name:String,val introduction:String,val motif:Festi
     val accent:Long,val companion:Long,val solarTerm:Boolean=false)
 data class FestivalTheme(val event:FestivalEvent)
 
-/** Civil-date/lunar rules shared by the calendar and every page; no system clock changes. */
+/** Civil-date and lunar rules shared by every page. The clock itself is not changed. */
 object FestivalCalendar {
     private val cache=object:LinkedHashMap<LocalDate,List<FestivalEvent>>(96,.75f,true) {
         override fun removeEldestEntry(eldest:MutableMap.MutableEntry<LocalDate,List<FestivalEvent>>?)=size>96

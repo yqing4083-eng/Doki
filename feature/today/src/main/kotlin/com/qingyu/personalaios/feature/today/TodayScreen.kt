@@ -110,9 +110,7 @@ fun TodayScreen(now: ZonedDateTime, weather: WeatherState, onWeatherRefresh: ()-
     TodayRefreshIndicator(pull,Modifier.align(Alignment.TopCenter))
     GlassPanelTransition(permissionPanel) { panel ->
         BackHandler { permissionPanel="" }
-        val isLocation=true
-        val permission=if(isLocation) Manifest.permission.ACCESS_COARSE_LOCATION else Manifest.permission.READ_CALENDAR
-        val blocked=asked.getBoolean(panel,false) && !ActivityCompat.shouldShowRequestPermissionRationale(context as Activity,permission)
+        val blocked=asked.getBoolean(panel,false) && !ActivityCompat.shouldShowRequestPermissionRationale(context as Activity,Manifest.permission.ACCESS_COARSE_LOCATION)
         GlassOptionsPopup({ permissionPanel="" },width=296.dp) {
             Column(Modifier.padding(horizontal=20.dp,vertical=16.dp)) {
                 SpaceText("天气随你所在",22.sp)

@@ -37,9 +37,6 @@ import com.qingyu.personalaios.core.weather.rememberWeatherClock
 import com.qingyu.personalaios.core.glass.*
 import com.qingyu.personalaios.core.shape.ShapeGallery
 import com.qingyu.personalaios.feature.today.TodayScreen
-import com.qingyu.personalaios.feature.today.TodayViewModel
-import com.qingyu.personalaios.feature.calendar.CalendarViewModel
-import com.qingyu.personalaios.feature.calendar.CalendarScreen
 import com.qingyu.personalaios.feature.diary.DiaryScreen
 import com.qingyu.personalaios.feature.diary.DiaryViewModel
 import com.qingyu.personalaios.feature.diary.DiaryExitGate
@@ -59,7 +56,6 @@ fun PersonalSpaceApp(onReady:()->Unit={},onSurfaceReady:()->Unit={},loading:Bool
     // Activity's Hilt factory injects the repository; drafts also survive tab navigation.
     val diaryModel: DiaryViewModel = viewModel()
     val meModel: MeViewModel = viewModel()
-    val calendarModel: CalendarViewModel = viewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val diaryExit = remember { DiaryExitGate() }
@@ -96,7 +92,7 @@ fun PersonalSpaceApp(onReady:()->Unit={},onSurfaceReady:()->Unit={},loading:Bool
         try { com.qingyu.personalaios.feature.diary.warmDiaryResources(startupContext,diary) }
         catch(cancel:kotlinx.coroutines.CancellationException) { throw cancel }
         catch(error:Exception) { android.util.Log.w("DokiLoading","Optional book warmup unavailable",error) }
-        meModel.initialized.first { it };calendarModel.initialized.first { it }
+        meModel.initialized.first { it }
         try { com.qingyu.personalaios.feature.me.warmSpaceResources(meModel.space.value) }
         catch(cancel:kotlinx.coroutines.CancellationException) { throw cancel }
         catch(error:Exception) { android.util.Log.w("DokiLoading","Optional space warmup unavailable",error) }
@@ -161,7 +157,6 @@ fun PersonalSpaceApp(onReady:()->Unit={},onSurfaceReady:()->Unit={},loading:Bool
                 popEnterTransition={ spacePageEnter(theme.motionEnabled, layoutDirection) },
                 popExitTransition={ spacePageExit(theme.motionEnabled, layoutDirection) }) {
                 composable(AppDestination.Today.route) { TodayScreen(state.now, state.weather, onWeatherRefresh={ viewModel.refreshWeather() }, onWeatherRetry={ viewModel.refreshWeather(true) }, onPullRefresh={ viewModel.refreshWeatherNow() }) }
-                composable(AppDestination.Calendar.route) { CalendarScreen(calendarModel) }
                 composable(AppDestination.Diary.route) { DiaryScreen(diaryModel, diaryExit,diaryImmersive,onCanvas={ diaryCanvas=it },onOpaquePaper={ diaryOpaque=it },onCoverEditing={ diaryCover=it }) { diaryImmersive=it } }
                 composable(AppDestination.Me.route) {
                     MeScreen(meModel,nightMode,onMode={ viewModel.setNightMode(!nightMode) }) { navController.navigate("settings") { launchSingleTop = true } }
