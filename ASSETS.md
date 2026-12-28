@@ -1,8 +1,12 @@
-# 素材与发行版差异
+# 素材说明
 
-本仓库中的位图均为程序生成的简约占位图，采用 MIT 许可。原应用中由用户提供的封面、贴纸、纸纹、图标及仿真笔图片，因未提供可核验的再分发许可，未上传 GitHub。运行时可自行导入有权使用的图片。Android 源码与功能模块完整，视觉素材与本地安装包有所不同。未包含 Apple 字体文件或参考视频。
+本仓库中的封面、纸页壁纸、贴纸、书签和编辑工具图集与发行版 `Doki_0.19.82.apk` 使用同一套位图。这些文件按原路径放在仓库中，构建产物会打进对应资源。未包含 Apple 字体文件或参考视频。
 
-已替换资源：
+# Asset notes
+
+The book covers, paper wallpapers, stickers, bookmark and editor tool atlas in this repository are the same bitmaps packaged in the released `Doki_0.19.82.apk`. They stay at the original paths and are included in the built app. Apple font files and reference videos are not included.
+
+资源路径 · Asset paths:
 - `app/src/main/res/drawable-nodpi/neo_book_mark.png`
 - `data/local/src/main/assets/book-covers/v2_01_78a3bd.webp`
 - `data/local/src/main/assets/book-covers/v2_02_758456.webp`

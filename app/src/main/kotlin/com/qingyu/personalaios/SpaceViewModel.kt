@@ -28,12 +28,10 @@ data class SpaceState(
 ) {
     // Keep night colors intact; brighten the default weather environment for
     // manual day mode without changing actual time, weather or custom photos.
-    // Quality, an optional period override, reduced motion and the live battery
-    // state are the values ThemeEngine already knows how to apply.
     fun theme(): ThemeTokens {
         val night=ThemeEngine.map(ThemeInput(
-        weather.data.theme, settings.period ?: ThemeEngine.period(now), ThemeEngine.season(now),
-        settings.quality, power.percent.coerceIn(0, 100), power.saving, true, settings.reducedMotion,
+        weather.data.theme, ThemeEngine.period(now), ThemeEngine.season(now),
+        GraphicsQuality.HIGH, 100, false, true, false,
         )).copy(darkBackground=true, foreground=0xFFF5F7FAL)
         return if(settings.nightMode) night else night.copy(
             backgroundTop=mixColor(night.backgroundTop,0xFFF4F7F9L,.84f),
@@ -48,23 +46,7 @@ class SpaceViewModel @Inject constructor(
     private val preferences: SpacePreferences,
     @ApplicationContext context: Context,
 ) : ViewModel() {
-    private val glassDraft = MutableStateFlow<Map<GlassTarget,GlassParameters>>(emptyMap())
-    private val settings = combine(preferences.settings, glassDraft) { saved, draft ->
-        saved.copy(glass = GlassParameters.Unified,
-            glassGroups=draft.entries.fold(saved.glassGroups) { groups,(target,value) -> groups.updated(target,value) })
-    }
-
-    @OptIn(FlowPreview::class)
-    private fun saveGlassChanges() = viewModelScope.launch {
-        // Render immediately; coalesce drag events before writing to disk.
-        glassDraft.filter { it.isNotEmpty() }.debounce(200).collect { preferences.setGlassGroups(it) }
-    }
-    init { saveGlassChanges() }
-    fun setGlass(target:GlassTarget,value: GlassParameters) { glassDraft.update { it+(target to value.normalized()) } }
-    fun commitGlass() {
-        val value = glassDraft.value
-        if(value.isNotEmpty()) viewModelScope.launch { preferences.setGlassGroups(value) }
-    }
+    private val settings = preferences.settings.map { saved -> saved.copy(glass = GlassParameters.Unified) }
     private val clock = flow {
         while (currentCoroutineContext().isActive) {
             val now = ZonedDateTime.now()

@@ -31,5 +31,3 @@ include(":data:local")
 include(":core:weather")
 include(":core:glass")
 include(":data:device")
-include(":feature:calendar")
-

@@ -11,7 +11,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.qingyu.personalaios.core.theme.*
 
-enum class FestivalPlace(val label:String) { DIARY("日记"), SPACE("空间"), PATCH("对话") }
+enum class FestivalPlace(val label:String) { DIARY("日记"), SPACE("空间") }
 
 /** UI copy only: never added to a saved entry or sent as an AI instruction. */
 fun festivalEntryPrompt(event:FestivalEvent,place:FestivalPlace):String {
@@ -34,14 +34,12 @@ fun festivalEntryPrompt(event:FestivalEvent,place:FestivalPlace):String {
     return when(place) {
         FestivalPlace.DIARY -> "把$subject，留在这一页。"
         FestivalPlace.SPACE -> "分享$subject。"
-        FestivalPlace.PATCH -> "聊聊$subject。"
     }
 }
 
 private object KeepsakePaths {
     val book=Path().apply {moveTo(50f,30f);cubicTo(36f,21f,20f,21f,8f,25f);lineTo(8f,78f);cubicTo(24f,73f,37f,76f,50f,84f);cubicTo(63f,76f,76f,73f,92f,78f);lineTo(92f,25f);cubicTo(80f,21f,64f,21f,50f,30f);close()}
     val letter=Path().apply {moveTo(8f,26f);quadraticTo(8f,20f,14f,20f);lineTo(86f,20f);quadraticTo(92f,20f,92f,26f);lineTo(92f,78f);quadraticTo(92f,84f,86f,84f);lineTo(14f,84f);quadraticTo(8f,84f,8f,78f);close();moveTo(8f,27f);lineTo(50f,59f);lineTo(92f,27f)}
-    val message=Path().apply {moveTo(22f,17f);lineTo(78f,17f);cubicTo(97f,17f,97f,77f,78f,77f);lineTo(43f,77f);quadraticTo(30f,91f,25f,88f);lineTo(25f,76f);cubicTo(3f,76f,3f,17f,22f,17f);close()}
 }
 
 /** One non-interactive, cached vector illustration for each empty-state context. */
@@ -54,7 +52,7 @@ private object KeepsakePaths {
             val a=Color(event.accent);val b=Color(event.companion)
             drawOval(a.copy(.12f),Offset(2f,34f),Size(96f,51f))
             drawCircle(b.copy(.15f),24f,Offset(76f,26f))
-            val path=when(place) {FestivalPlace.DIARY->KeepsakePaths.book;FestivalPlace.SPACE->KeepsakePaths.letter;FestivalPlace.PATCH->KeepsakePaths.message}
+            val path=when(place) {FestivalPlace.DIARY->KeepsakePaths.book;FestivalPlace.SPACE->KeepsakePaths.letter}
             drawPath(path,ink.copy(.045f));drawPath(path,ink.copy(.5f),style=Stroke(.9f,join=StrokeJoin.Round))
             when(place) {
                 FestivalPlace.DIARY -> {
@@ -66,10 +64,6 @@ private object KeepsakePaths {
                     drawCircle(b.copy(.6f),13f,Offset(50f,59f));motif(event,Offset(39f,46f),23f,.9f)
                     drawLine(b.copy(.4f),Offset(10f,78f),Offset(36f,57f),.7f)
                     drawLine(b.copy(.4f),Offset(90f,78f),Offset(64f,57f),.7f)
-                }
-                FestivalPlace.PATCH -> {
-                    motif(event,Offset(33f,28f),36f,.92f)
-                    repeat(3) {i->drawCircle(b.copy(.6f),1.2f,Offset(43f+i*7,69f))}
                 }
             }
             drawLine(a.copy(.5f),Offset(1f,12f),Offset(1f,20f),.8f)
