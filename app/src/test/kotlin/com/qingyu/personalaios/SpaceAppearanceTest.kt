@@ -28,33 +28,17 @@ class SpaceAppearanceTest {
         }
     }
 
-    @Test fun savedAppearanceAndBatteryReachTheThemeEngine() {
+    @Test fun themeIgnoresSavedAppearanceAndBatteryOverrides() {
         val now=ZonedDateTime.parse("2026-10-13T12:00:00+08:00")
         val data=WeatherData("杭州",WeatherTheme.CLEAR,"",20,20,70,"北",1,0f,now.toInstant())
         val base=SpaceState(now,WeatherState(data,WeatherSource.OPEN_METEO),SpaceSettings(),DevicePower())
-        val full=base.theme()
-        assertTrue(full.motionEnabled)
-        assertEquals(GraphicsQuality.HIGH,full.effectiveQuality)
-
-        val reduced=base.copy(settings=base.settings.copy(reducedMotion=true,nightMode=false)).theme()
-        assertFalse(reduced.motionEnabled)
-        assertFalse(reduced.darkBackground)
-        assertEquals(full.particles.count,reduced.particles.count)
-
-        val low=base.copy(settings=base.settings.copy(quality=GraphicsQuality.LOW),power=DevicePower(percent=10,saving=true)).theme()
-        assertEquals(GraphicsQuality.LOW,low.effectiveQuality)
-        assertTrue(full.particles.count>low.particles.count)
-
-        val saving=base.copy(power=DevicePower(percent=80,saving=true)).theme()
-        val depleted=base.copy(power=DevicePower(percent=15,saving=false)).theme()
-        assertEquals(GraphicsQuality.MEDIUM,saving.effectiveQuality)
-        assertEquals(GraphicsQuality.MEDIUM,depleted.effectiveQuality)
-        assertEquals(GraphicsQuality.HIGH,base.copy(power=DevicePower(percent=16,saving=false)).theme().effectiveQuality)
-
-        val sunset=base.copy(settings=base.settings.copy(period=DayPeriod.SUNSET)).theme()
-        val byClock=ThemeEngine.map(ThemeInput(WeatherTheme.CLEAR,DayPeriod.DAY,ThemeEngine.season(now),systemDark=true))
-        val forced=ThemeEngine.map(ThemeInput(WeatherTheme.CLEAR,DayPeriod.SUNSET,ThemeEngine.season(now),systemDark=true))
-        assertEquals(forced.backgroundTop,sunset.backgroundTop)
-        assertNotEquals(byClock.backgroundTop,sunset.backgroundTop)
+        val expected=base.theme()
+        val overridden=base.copy(
+            settings=base.settings.copy(period=DayPeriod.SUNSET,quality=GraphicsQuality.LOW,reducedMotion=true),
+            power=DevicePower(percent=10,saving=true),
+        ).theme()
+        assertEquals(expected,overridden)
+        assertEquals(GraphicsQuality.HIGH,overridden.effectiveQuality)
+        assertTrue(overridden.motionEnabled)
     }
 }

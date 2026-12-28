@@ -45,15 +45,12 @@ import kotlinx.coroutines.launch
 import com.qingyu.personalaios.feature.me.MeScreen
 import com.qingyu.personalaios.feature.me.MeViewModel
 import com.qingyu.personalaios.feature.me.SettingsScreen
-import com.qingyu.personalaios.feature.me.GlassSettingsScreen
-import com.qingyu.personalaios.feature.me.GlassTuningMenu
-import com.qingyu.personalaios.domain.GlassTarget
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PersonalSpaceApp(onReady:()->Unit={},onSurfaceReady:()->Unit={},loading:Boolean=false) {
     val viewModel: SpaceViewModel = viewModel()
-    // Activity's Hilt factory injects the repository; drafts also survive tab navigation.
+    // Activity's Hilt factory injects the repository.
     val diaryModel: DiaryViewModel = viewModel()
     val meModel: MeViewModel = viewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -105,7 +102,7 @@ fun PersonalSpaceApp(onReady:()->Unit={},onSurfaceReady:()->Unit={},loading:Bool
     }
     val theme = state.theme()
     val festival=remember(state.now.toLocalDate()) { com.qingyu.personalaios.core.theme.FestivalCalendar.theme(state.now.toLocalDate()) }
-    val selectedRoute = if (route.endsWith("-preview") || route == "settings" || route.startsWith("glass-settings")) AppDestination.Me.route else route
+    val selectedRoute = if (route.endsWith("-preview") || route == "settings") AppDestination.Me.route else route
     val backdrop = rememberGlassBackdrop()
     val navigationBackdrop = rememberGlassBackdrop(captureBottom=320.dp)
     // Warm the real first page once, without animating invisible full-screen
@@ -162,19 +159,7 @@ fun PersonalSpaceApp(onReady:()->Unit={},onSurfaceReady:()->Unit={},loading:Bool
                     MeScreen(meModel,nightMode,onMode={ viewModel.setNightMode(!nightMode) }) { navController.navigate("settings") { launchSingleTop = true } }
                 }
                 composable("settings") {
-                    SettingsScreen(background=state.settings.background,working=state.backgroundWorking,error=state.backgroundError,
-                        onBackground=viewModel::setBackground,onBack = { navController.popBackStack() },
-                        onGlass={ navController.navigate("glass-settings") { launchSingleTop=true } })
-                }
-                composable("glass-settings") {
-                    GlassTuningMenu(onBack={ navController.popBackStack() },onOpen={ target ->
-                        navController.navigate("glass-settings/${target.name}") { launchSingleTop=true }
-                    })
-                }
-                composable("glass-settings/{target}") { page ->
-                    val target=GlassTarget.entries.firstOrNull { it.name==page.arguments?.getString("target") } ?: GlassTarget.BUTTONS
-                    GlassSettingsScreen(state.settings.glassGroups[target],target,
-                        onChange={ viewModel.setGlass(target,it) },onBack={ navController.popBackStack() },onLeave=viewModel::commitGlass)
+                    SettingsScreen(onBack = { navController.popBackStack() })
                 }
                 if (BuildConfig.DEBUG) {
                     composable("shape-preview") { SpaceTheme(SpacePalette.Foreground) {
@@ -194,7 +179,7 @@ fun PersonalSpaceApp(onReady:()->Unit={},onSurfaceReady:()->Unit={},loading:Bool
                 iconLabels=AppDestination.entries.map {it.label},onSelect={ index ->
                     val target = AppDestination.entries[index].route
                     val current = navController.currentDestination?.route
-                    val owner = if (current?.endsWith("-preview") == true || current == "settings" || current?.startsWith("glass-settings")==true) AppDestination.Me.route else current
+                    val owner = if (current?.endsWith("-preview") == true || current == "settings") AppDestination.Me.route else current
                     if (owner == AppDestination.Diary.route && (target != owner || diaryNavigationJob?.isActive == true)) {
                         diaryTarget = target
                         if (diaryNavigationJob?.isActive != true) diaryNavigationJob = navigationScope.launch {

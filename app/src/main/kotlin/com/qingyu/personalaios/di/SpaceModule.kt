@@ -21,7 +21,6 @@ object SpaceModule {
     @Provides @Singleton fun diary(@ApplicationContext context: Context): DiaryRepository =
         com.qingyu.personalaios.data.local.RoomDiaryRepository(context)
     @Provides @Singleton fun location(@ApplicationContext context: Context): LocationSource = DeviceLocationSource(context)
-    @Provides @Singleton fun calendar(@ApplicationContext context: Context): CalendarRepository = DeviceCalendarRepository(context)
     @Provides @Singleton fun weatherRepository(@ApplicationContext context: Context, location: LocationSource): WeatherRepository =
         LiveWeatherRepository(location,OpenMeteoDataSource(),DeviceWeatherCache(context))
 }
