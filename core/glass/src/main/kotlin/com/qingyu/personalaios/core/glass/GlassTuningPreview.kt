@@ -43,7 +43,7 @@ fun GlassTuningPreview(modifier: Modifier = Modifier,target:GlassTarget=GlassTar
             when(target) {
             GlassTarget.BOTTOM_BAR -> {
                 var selected by remember { mutableIntStateOf(0) }
-                SpaceTheme(Color.White) { LiquidTabBar(listOf("Today","日历","日记","Me"),selected,{ selected=it }) }
+                SpaceTheme(Color.White) { LiquidTabBar(listOf("Today","日记","Me"),selected,{ selected=it }) }
             }
             GlassTarget.NUMBERS -> GlassNumeral("04",86.sp)
             GlassTarget.BUTTONS -> GlassButton({}, Modifier.width(228.dp).height(120.dp)

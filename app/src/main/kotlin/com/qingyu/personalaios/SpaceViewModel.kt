@@ -28,10 +28,12 @@ data class SpaceState(
 ) {
     // Keep night colors intact; brighten the default weather environment for
     // manual day mode without changing actual time, weather or custom photos.
+    // Quality, an optional period override, reduced motion and the live battery
+    // state are the values ThemeEngine already knows how to apply.
     fun theme(): ThemeTokens {
         val night=ThemeEngine.map(ThemeInput(
-        weather.data.theme, ThemeEngine.period(now), ThemeEngine.season(now),
-        GraphicsQuality.HIGH, 100, false, true, false,
+        weather.data.theme, settings.period ?: ThemeEngine.period(now), ThemeEngine.season(now),
+        settings.quality, power.percent.coerceIn(0, 100), power.saving, true, settings.reducedMotion,
         )).copy(darkBackground=true, foreground=0xFFF5F7FAL)
         return if(settings.nightMode) night else night.copy(
             backgroundTop=mixColor(night.backgroundTop,0xFFF4F7F9L,.84f),

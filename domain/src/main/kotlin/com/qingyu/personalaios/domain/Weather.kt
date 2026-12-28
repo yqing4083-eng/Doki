@@ -40,8 +40,20 @@ interface WeatherPreviewController {
     fun select(theme: WeatherTheme)
 }
 
-enum class GraphicsQuality { HIGH, MEDIUM, LOW }
-enum class DayPeriod { MORNING, DAY, SUNSET, NIGHT }
+enum class GraphicsQuality {
+    HIGH, MEDIUM, LOW;
+    companion object {
+        /** Unknown or missing preference names stay on the default quality. */
+        fun fromStored(name: String?): GraphicsQuality = entries.firstOrNull { it.name == name } ?: HIGH
+    }
+}
+enum class DayPeriod {
+    MORNING, DAY, SUNSET, NIGHT;
+    companion object {
+        /** A missing or unrecognized override follows the clock instead of a stale name. */
+        fun fromStored(name: String?): DayPeriod? = name?.let { stored -> entries.firstOrNull { it.name == stored } }
+    }
+}
 enum class Season { SPRING, SUMMER, AUTUMN, WINTER }
 enum class ParticleType { LIGHT, MIST, RAIN, SNOW }
 

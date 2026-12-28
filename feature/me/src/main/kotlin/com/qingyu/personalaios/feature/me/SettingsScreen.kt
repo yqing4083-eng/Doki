@@ -35,7 +35,7 @@ import com.qingyu.personalaios.core.glass.*
    SpaceText("液态玻璃",17.sp,Modifier.padding(18.dp))
   }
   Spacer(Modifier.height(40.dp));SpaceText("Doki",24.sp)
-  Spacer(Modifier.height(10.dp));SpaceText("Weather · Journal · Calendar · Space",14.sp,alpha=.65f)
+  Spacer(Modifier.height(10.dp));SpaceText("Today · 日记 · Me",14.sp,alpha=.65f)
   Spacer(Modifier.height(LocalPageBottomInset.current))
  }
 }
