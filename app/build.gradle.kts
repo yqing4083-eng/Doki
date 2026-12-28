@@ -19,8 +19,8 @@ android {
         applicationId = "com.qingyu.personalaios"
         minSdk = 33
         targetSdk = 36
-        versionCode = 115
-        versionName = "0.19.83"
+        versionCode = 116
+        versionName = "1.0"
         testInstrumentationRunner = "com.qingyu.personalaios.VulkanRotationInstrumentation"
     }
     buildFeatures {
