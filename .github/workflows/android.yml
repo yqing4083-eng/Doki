@@ -19,7 +19,28 @@ jobs:
       - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
-      - run: ./gradlew :app:assembleRelease :app:testDebugUnitTest :domain:test :feature:diary:testDebugUnitTest --no-daemon --max-workers=2
+      - name: Decode release keystore
+        env:
+          DOKI_KEYSTORE_BASE64: ${{ secrets.DOKI_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DOKI_KEYSTORE_BASE64}" ]; then
+            echo "DOKI_KEYSTORE_BASE64 is empty; Gradle will fall back to debug signing."
+            exit 0
+          fi
+          KEYSTORE_PATH="${RUNNER_TEMP}/doki-release.jks"
+          printf '%s' "${DOKI_KEYSTORE_BASE64}" | base64 --decode > "${KEYSTORE_PATH}"
+          if [ ! -s "${KEYSTORE_PATH}" ]; then
+            echo "Failed to decode DOKI_KEYSTORE_BASE64 into ${KEYSTORE_PATH}"
+            exit 1
+          fi
+      - name: Build and test
+        env:
+          DOKI_KEYSTORE_PATH: ${{ runner.temp }}/doki-release.jks
+          DOKI_KEYSTORE_PASSWORD: ${{ secrets.DOKI_KEYSTORE_PASSWORD }}
+          DOKI_KEY_ALIAS: ${{ secrets.DOKI_KEY_ALIAS }}
+          DOKI_KEY_PASSWORD: ${{ secrets.DOKI_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease :app:testDebugUnitTest :domain:test :feature:diary:testDebugUnitTest --no-daemon --max-workers=2
       - uses: actions/upload-artifact@v4
         with:
           name: Doki-open-source-apk
@@ -28,6 +49,10 @@ jobs:
         if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOKI_KEYSTORE_BASE64: ${{ secrets.DOKI_KEYSTORE_BASE64 }}
+          DOKI_KEYSTORE_PASSWORD: ${{ secrets.DOKI_KEYSTORE_PASSWORD }}
+          DOKI_KEY_ALIAS: ${{ secrets.DOKI_KEY_ALIAS }}
+          DOKI_KEY_PASSWORD: ${{ secrets.DOKI_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           VERSION="$(sed -n 's/.*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
@@ -47,4 +72,19 @@ jobs:
             echo "Release v${VERSION} already exists; skipping publish so later commits without a version bump stay green."
             exit 0
           fi
+          missing_secrets=0
+          for secret_name in DOKI_KEYSTORE_BASE64 DOKI_KEYSTORE_PASSWORD DOKI_KEY_ALIAS DOKI_KEY_PASSWORD; do
+            secret_value="${!secret_name-}"
+            if [ -z "${secret_value}" ]; then
+              missing_secrets=1
+            fi
+          done
+          if [ "${missing_secrets}" -ne 0 ]; then
+            echo "Cannot publish a new GitHub Release without fixed Android signing secrets."
+            echo "Add these GitHub Actions Secrets: DOKI_KEYSTORE_BASE64, DOKI_KEYSTORE_PASSWORD, DOKI_KEY_ALIAS, DOKI_KEY_PASSWORD"
+            exit 1
+          fi
           gh release create "v${VERSION}" "Doki_${VERSION}.apk" --title "Doki v${VERSION}" --target "$GITHUB_SHA" --generate-notes
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "${{ runner.temp }}/doki-release.jks"

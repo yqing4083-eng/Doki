@@ -53,9 +53,27 @@ sdk.dir=/path/to/Android/Sdk
 ./gradlew :app:testDebugUnitTest :domain:test :core:theme:test :feature:diary:testDebugUnitTest
 ```
 
-`assembleDebug` 与 `assembleRelease` 都使用 Android 调试证书签名，与 `Doki_0.19.82.apk` 的发布构建配置一致。`assembleRelease` 会压缩并收缩资源。
+未配置发布签名时，`assembleDebug` 与 `assembleRelease` 都使用 Android 调试证书签名，便于本地构建和 Pull Request 检查。`assembleRelease` 会压缩并收缩资源。
 
 版本号在 `app/build.gradle.kts` 的 `versionName` 与 `versionCode`。
+
+### 发布签名
+
+GitHub Releases 使用固定的发布证书签名，这样后续版本可以覆盖安装，不必先卸载。请在仓库的 GitHub Actions Secrets 中配置：
+
+- `DOKI_KEYSTORE_BASE64`：发布用 `.jks` 文件的 Base64 内容
+- `DOKI_KEYSTORE_PASSWORD`
+- `DOKI_KEY_ALIAS`
+- `DOKI_KEY_PASSWORD`
+
+生成并长期保存一把发布密钥：
+
+```bash
+keytool -genkeypair -v -keystore doki-release.jks -alias doki -keyalg RSA -keysize 2048 -validity 10000
+base64 -w 0 doki-release.jks
+```
+
+不要把 `.jks`、`.keystore` 或密码提交到仓库。本地也可以通过环境变量或 Gradle 属性提供 `DOKI_KEYSTORE_PATH`、`DOKI_KEYSTORE_PASSWORD`、`DOKI_KEY_ALIAS` 和 `DOKI_KEY_PASSWORD`。
 
 ### 许可、素材与数据
 
@@ -103,9 +121,27 @@ sdk.dir=/path/to/Android/Sdk
 ./gradlew :app:testDebugUnitTest :domain:test :core:theme:test :feature:diary:testDebugUnitTest
 ```
 
-`assembleDebug` and `assembleRelease` are both signed with the Android debug certificate, matching the release build config of `Doki_0.19.82.apk`. `assembleRelease` minifies and shrinks resources.
+When release signing is not configured, `assembleDebug` and `assembleRelease` are both signed with the Android debug certificate so local builds and pull request checks still succeed. `assembleRelease` minifies and shrinks resources.
 
 `versionName` and `versionCode` live in `app/build.gradle.kts`.
+
+### Release signing
+
+GitHub Releases are signed with one permanent certificate so later APKs can upgrade in place without uninstalling. Configure these GitHub Actions Secrets:
+
+- `DOKI_KEYSTORE_BASE64`: Base64 contents of the release `.jks` file
+- `DOKI_KEYSTORE_PASSWORD`
+- `DOKI_KEY_ALIAS`
+- `DOKI_KEY_PASSWORD`
+
+Generate a signing key and keep it permanently:
+
+```bash
+keytool -genkeypair -v -keystore doki-release.jks -alias doki -keyalg RSA -keysize 2048 -validity 10000
+base64 -w 0 doki-release.jks
+```
+
+Do not commit the `.jks`, `.keystore`, or passwords. Local builds can also supply `DOKI_KEYSTORE_PATH`, `DOKI_KEYSTORE_PASSWORD`, `DOKI_KEY_ALIAS`, and `DOKI_KEY_PASSWORD` as environment variables or Gradle properties.
 
 ### License, assets and data
 

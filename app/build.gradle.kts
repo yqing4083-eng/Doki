@@ -5,6 +5,26 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
 }
+
+fun signingCredential(name: String): String? {
+    val fromEnv = System.getenv(name)?.trim().orEmpty()
+    if (fromEnv.isNotEmpty()) return fromEnv
+    val fromProperty = (findProperty(name) as? String)?.trim().orEmpty()
+    return fromProperty.ifEmpty { null }
+}
+
+val dokiKeystorePath = signingCredential("DOKI_KEYSTORE_PATH")
+val dokiKeystorePassword = signingCredential("DOKI_KEYSTORE_PASSWORD")
+val dokiKeyAlias = signingCredential("DOKI_KEY_ALIAS")
+val dokiKeyPassword = signingCredential("DOKI_KEY_PASSWORD")
+val dokiKeystoreFile = dokiKeystorePath?.let { file(it) }
+val hasReleaseSigning =
+    !dokiKeystorePath.isNullOrBlank() &&
+        !dokiKeystorePassword.isNullOrBlank() &&
+        !dokiKeyAlias.isNullOrBlank() &&
+        !dokiKeyPassword.isNullOrBlank() &&
+        dokiKeystoreFile?.isFile == true
+
 android {
     namespace = "com.qingyu.personalaios"
     compileSdk = 36
@@ -21,11 +41,25 @@ android {
         buildConfig = true
     }
     testBuildType = providers.gradleProperty("doki.testBuildType").getOrElse("debug")
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = dokiKeystoreFile
+                storePassword = dokiKeystorePassword
+                keyAlias = dokiKeyAlias
+                keyPassword = dokiKeyPassword
+            }
+        }
+    }
     buildTypes {
         getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"),"proguard-rules.pro")
         }
     }
